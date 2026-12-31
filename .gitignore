@@ -1,0 +1,13 @@
+.sentinel/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+*.log
+*.test
+.DS_Store
+.env*
+/sentinel
+/bin/
+/dist/
+/web/dist/
