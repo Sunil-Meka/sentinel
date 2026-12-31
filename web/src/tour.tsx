@@ -7,6 +7,7 @@ import {
   CircleHelp,
   ClipboardList,
   History,
+  Play,
   GitFork,
   ShieldCheck,
   TriangleAlert,
@@ -28,6 +29,7 @@ declare const __SENTINEL_CASES__: Run[]
 declare const __SENTINEL_ALTERNATIVES__: Record<string, Comparison>
 declare const __SENTINEL_ICON__: string
 
+const hosted = ["http:", "https:"].includes(location.protocol)
 const cases = __SENTINEL_CASES__
 const labels = ["HTTP 502", "HTTP 503", "HTTP 504", "Mixed errors"]
 const questions = [
@@ -78,10 +80,20 @@ function Tour() {
       </header>
       <main className="frame">
         <div className="tour-title">
-          <h1>{questions[index]}</h1>
-          <p>
-            Checkout errors appeared after a deployment. Explore the actual traces from four local drills.
-          </p>
+          <div>
+            <h1>{questions[index]}</h1>
+            <p>Checkout errors appeared after a deployment. Explore traces from four recorded drills.</p>
+          </div>
+          {hosted && (
+            <div className="tour-links">
+              <a href="./">
+                <Play size={15} aria-hidden="true" /> Watch demo
+              </a>
+              <a href="https://github.com/Sunil-Meka/sentinel">
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+          )}
         </div>
         <nav className="case-nav" aria-label="Recorded incidents">
           {cases.map((run, i) => (

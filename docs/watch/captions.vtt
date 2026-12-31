@@ -1,0 +1,52 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.037
+Five local services are handling synthetic checkout traffic.
+
+00:00:03.037 --> 00:00:06.875
+A new checkout release goes live just as the payment provider fails.
+
+00:00:06.875 --> 00:00:12.003
+The gateway reports errors. Follow the failing request back to Payments.
+
+00:00:12.003 --> 00:00:18.165
+Inventory reaches the ledger. The payment adapter fails before it writes.
+
+00:00:18.165 --> 00:00:24.128
+Llama 3 chose the previous release as its first check. All three checks ran.
+
+00:00:24.128 --> 00:00:28.000
+All eight probes fail on the old version too. Rolling back would leave checkout broken.
+
+00:00:28.000 --> 00:00:30.936
+The proposed change routes payments to standby. Only the operator can approve it.
+
+00:00:30.936 --> 00:00:33.328
+Four isolated copies test three changes and a baseline. Live traffic is untouched.
+
+00:00:33.328 --> 00:00:38.817
+The rollback failed all 24 checks. Only the standby provider restored checkout.
+
+00:00:38.817 --> 00:00:43.640
+Sentinel checks fresh traffic before switching providers.
+
+00:00:43.640 --> 00:00:49.123
+All 24 verification requests passed. Checkout is still on v2.4.1.
+
+00:00:49.123 --> 00:01:00.249
+Compare the original failed trace with the recorded recovery.
+
+00:01:00.249 --> 00:01:04.988
+What if payments and inventory fail together?
+
+00:01:04.988 --> 00:01:10.324
+The traces split between payment errors and inventory timeouts.
+
+00:01:10.324 --> 00:01:14.588
+No single change addresses both failures. Sentinel stops for manual review.
+
+00:01:14.588 --> 00:01:21.851
+Llama 3 and the evidence checks passed 15 controlled trials across five scenarios.
+
+00:01:21.851 --> 00:01:24.882
+Vijaya Sunil Meka     /     Go  ·  OpenTelemetry  ·  Temporal  ·  Llama 3

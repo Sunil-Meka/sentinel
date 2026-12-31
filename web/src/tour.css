@@ -18,10 +18,36 @@
   padding: 5px 11px;
 }
 .tour-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 13px;
   margin: 33px 0 21px;
 }
 .tour-title p {
   margin-top: 9px;
+}
+.tour-links,
+.tour-links a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour-links {
+  gap: 20px;
+  color: var(--green);
+  font-size: 14px;
+  font-weight: 540;
+}
+.tour-links a {
+  color: inherit;
+  text-decoration: none;
+  padding: 6px 0;
+}
+.tour-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .case-nav {
   display: flex;

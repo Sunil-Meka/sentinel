@@ -60,6 +60,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${digest}'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Sentinel · Recorded incident lab</title>
+<meta name="description" content="Investigate four checkout failures. Replay a request, choose a fix and compare the results with a recorded experiment.">
 <link rel="icon" href="${icon}">
 <style>${css}</style>
 </head>
