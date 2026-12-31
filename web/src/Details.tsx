@@ -1,3 +1,4 @@
+import { Experiment } from "./Alternatives"
 import { Playback, Recording } from "./Playback"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import {
@@ -117,7 +118,7 @@ export function TraceView({ t, replay = false }: { t: Trace; replay?: boolean })
   )
 }
 
-function SampleView({ label, s }: { label: string; s: Sample }) {
+export function SampleView({ label, s }: { label: string; s: Sample }) {
   return (
     <section className="sample">
       <h4>
@@ -198,6 +199,10 @@ export function EvidenceView({ r, blind = false }: { r: Run; blind?: boolean }) 
   )
 }
 
+function CompareFixes({ r }: { r: Run }) {
+  return <Experiment key={r.id} id={r.id} detail={(s, title) => <SampleView s={s} label={title} />} />
+}
+
 export function Review({
   r,
   busy,
@@ -225,6 +230,7 @@ export function Review({
           stops.
         </span>
       </div>
+      <CompareFixes r={r} />
       <footer>
         <button className="secondary" disabled={busy} onClick={() => decide("decline")}>
           Decline
@@ -296,6 +302,7 @@ export function Report({ r }: { r: Run }) {
               {r.events.at(-1)?.detail}
             </span>
           </div>
+          {r.finding && r.stage !== "canceled" && <CompareFixes r={r} />}
           <EvidenceView r={r} />
           {r.finding?.followUp && (
             <section className="sample">

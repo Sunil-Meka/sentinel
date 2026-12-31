@@ -42,6 +42,14 @@ test("offline tour makes zero HTTP requests and replays all four captured cases"
     await page.getByRole("radio", { name: choice }).check()
     await click("Compare answers")
     await expect(page.getByRole("heading", { name: "Your call matched" })).toBeVisible()
+    await click("Compare fixes")
+    const rows = page.locator(".outcome-row")
+    await expect(rows).toHaveCount(4)
+    await expect(rows.nth([2, 1, 3, 2][i])).toContainText(i === 3 ? "12/24 passed" : "24/24 passed")
+    await rows.nth(1).click()
+    await page.locator(".outcome-grid summary").first().click()
+    await expect(page.locator(".outcome-grid .trace-view").first()).toBeVisible()
+    await page.keyboard.press("Escape")
     await click("View timeline")
     await expect(page.getByRole("dialog")).toContainText(
       i === 3 ? "Manual investigation required" : "Recovery verified",

@@ -7,11 +7,16 @@ import { createHash } from "node:crypto"
 import { resolve } from "node:path"
 
 process.chdir(fileURLToPath(new URL("..", import.meta.url)))
+const alternatives = JSON.parse(await readFile("../docs/alternatives.json", "utf8"))
 const cases = JSON.parse(await readFile("../docs/cases.json", "utf8"))
 if (
   cases.length !== 4 ||
   cases.some(
-    (x, i) => x.scenario !== ["payments", "pool", "inventory", "compound"][i] || !x.finding || !x.finished,
+    (x, i) =>
+      x.scenario !== ["payments", "pool", "inventory", "compound"][i] ||
+      !x.finding ||
+      !x.finished ||
+      alternatives[x.id]?.branches?.length !== 4,
   )
 ) {
   throw new Error("Expected four completed synthetic drills in tour order")
@@ -22,7 +27,11 @@ const result = await build({
   configFile: false,
   publicDir: false,
   logLevel: "error",
-  define: { __SENTINEL_CASES__: JSON.stringify(cases), __SENTINEL_ICON__: JSON.stringify(icon) },
+  define: {
+    __SENTINEL_CASES__: JSON.stringify(cases),
+    __SENTINEL_ALTERNATIVES__: JSON.stringify(alternatives),
+    __SENTINEL_ICON__: JSON.stringify(icon),
+  },
   build: {
     write: false,
     modulePreload: false,
@@ -37,7 +46,7 @@ const result = await build({
 const files = result.output
 const js = files.find((f) => f.type === "chunk").code.replaceAll(/<\/script/gi, "<\\/script")
 const css = files.find((f) => f.fileName.endsWith(".css")).source
-if (files.length !== 2 || css.includes("url(/") || js.includes("EventSource"))
+if (files.length !== 2 || css.includes("url(/") || js.includes("EventSource") || js.includes("X-Sentinel"))
   throw new Error("Unexpected external tour resources")
 const licenses = []
 for (const name of (await readdir("public/licenses")).sort()) {

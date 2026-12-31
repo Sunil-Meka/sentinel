@@ -1,0 +1,1988 @@
+{
+  "INC-A0955BCADD": {
+    "started": "2026-12-31T14:29:39.351209Z",
+    "branches": [
+      {
+        "action": "",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 0,
+          "occupied": 0,
+          "limit": 7,
+          "p95": 32.76,
+          "codes": [
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502
+          ],
+          "signals": [
+            {
+              "service": "payments",
+              "error": "acquirer_unavailable",
+              "target": "primary",
+              "count": 24,
+              "code": 502
+            }
+          ],
+          "examples": [
+            {
+              "id": "fe0c4dd23c6b63f677170770aaa4ae55",
+              "at": "2026-12-31T14:29:39.842016Z",
+              "ms": 15.982,
+              "code": 502,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "27c5d47ee4f66b1d",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 0,
+                  "ms": 15.982
+                },
+                {
+                  "id": "32a73b08fa3c1a33",
+                  "parent": "27c5d47ee4f66b1d",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 1.506,
+                  "ms": 14.406
+                },
+                {
+                  "id": "59b8f5b1de56e155",
+                  "parent": "32a73b08fa3c1a33",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 3.642,
+                  "ms": 6.616
+                },
+                {
+                  "id": "872f38284dec2f66",
+                  "parent": "59b8f5b1de56e155",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 7.89,
+                  "ms": 2.099
+                },
+                {
+                  "id": "e3d7d03d1ee38a44",
+                  "parent": "32a73b08fa3c1a33",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 502,
+                  "error": "acquirer_unavailable",
+                  "target": "primary",
+                  "offset": 10.548,
+                  "ms": 5.291
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "rollback",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.0",
+          "total": 24,
+          "failed": 24,
+          "full": 0,
+          "occupied": 0,
+          "limit": 7,
+          "p95": 32.201,
+          "codes": [
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502
+          ],
+          "signals": [
+            {
+              "service": "payments",
+              "error": "acquirer_unavailable",
+              "target": "primary",
+              "count": 24,
+              "code": 502
+            }
+          ],
+          "examples": [
+            {
+              "id": "489a3cba18876dfce5f40cb4a99db39a",
+              "at": "2026-12-31T14:29:39.842308Z",
+              "ms": 18.468,
+              "code": 502,
+              "version": "v2.4.0",
+              "occupied": 0,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "973d1f35c0111020",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 0,
+                  "ms": 18.468
+                },
+                {
+                  "id": "600647ee9bc280cf",
+                  "parent": "973d1f35c0111020",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 2.551,
+                  "ms": 15.854
+                },
+                {
+                  "id": "c7be3c7be128d57c",
+                  "parent": "600647ee9bc280cf",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.729,
+                  "ms": 7.073
+                },
+                {
+                  "id": "e896d1d596fe5e35",
+                  "parent": "c7be3c7be128d57c",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 9.289,
+                  "ms": 2.321
+                },
+                {
+                  "id": "82aa05f4f5ef6456",
+                  "parent": "600647ee9bc280cf",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 502,
+                  "error": "acquirer_unavailable",
+                  "target": "primary",
+                  "offset": 11.96,
+                  "ms": 6.374
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "failover",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 0,
+          "full": 0,
+          "occupied": 0,
+          "limit": 7,
+          "p95": 30.62,
+          "codes": [
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204
+          ],
+          "signals": [],
+          "examples": [
+            {
+              "id": "a81891d938b02e29faeb8228f177f71e",
+              "at": "2026-12-31T14:29:40.449071Z",
+              "ms": 27.112,
+              "code": 204,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "1d5d41b48913493e",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 27.112
+                },
+                {
+                  "id": "f56e0e997aa598c1",
+                  "parent": "1d5d41b48913493e",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.331,
+                  "ms": 25.691
+                },
+                {
+                  "id": "6ef54071fdf95ab0",
+                  "parent": "f56e0e997aa598c1",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-b",
+                  "offset": 3.75,
+                  "ms": 10.609
+                },
+                {
+                  "id": "1192ddf9e10c4fc4",
+                  "parent": "6ef54071fdf95ab0",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 11.56,
+                  "ms": 2.667
+                },
+                {
+                  "id": "9ed2bf9f4ecd3847",
+                  "parent": "f56e0e997aa598c1",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "standby",
+                  "offset": 14.86,
+                  "ms": 12.078
+                },
+                {
+                  "id": "5c9c9be5edc4e7fa",
+                  "parent": "9ed2bf9f4ecd3847",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 24.76,
+                  "ms": 2.07
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "drain",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 0,
+          "occupied": 0,
+          "limit": 7,
+          "p95": 27.387,
+          "codes": [
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502
+          ],
+          "signals": [
+            {
+              "service": "payments",
+              "error": "acquirer_unavailable",
+              "target": "primary",
+              "count": 24,
+              "code": 502
+            }
+          ],
+          "examples": [
+            {
+              "id": "27d4287e134eadf51d73a517e8f1d9a5",
+              "at": "2026-12-31T14:29:39.845543Z",
+              "ms": 17.874,
+              "code": 502,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "07df0ad276eff430",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 0,
+                  "ms": 17.874
+                },
+                {
+                  "id": "799b8068dc36bb5c",
+                  "parent": "07df0ad276eff430",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 1.43,
+                  "ms": 16.387
+                },
+                {
+                  "id": "5eb7a71cba402d2c",
+                  "parent": "799b8068dc36bb5c",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 3.883,
+                  "ms": 7.092
+                },
+                {
+                  "id": "c8f1928c7b7d5588",
+                  "parent": "5eb7a71cba402d2c",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 8.354,
+                  "ms": 2.532
+                },
+                {
+                  "id": "44f26b3fb8a445f5",
+                  "parent": "799b8068dc36bb5c",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 502,
+                  "error": "acquirer_unavailable",
+                  "target": "primary",
+                  "offset": 11.297,
+                  "ms": 6.465
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "INC-21E22ACB17": {
+    "started": "2026-12-31T14:29:52.716349Z",
+    "branches": [
+      {
+        "action": "",
+        "start": {
+          "total": 20,
+          "failed": 13
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 24,
+          "occupied": 7,
+          "limit": 7,
+          "p95": 2.303,
+          "codes": [
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503
+          ],
+          "signals": [
+            {
+              "service": "checkout",
+              "error": "workers_exhausted",
+              "count": 24,
+              "code": 503
+            }
+          ],
+          "examples": [
+            {
+              "id": "83afe17e20a148ca4ec8ea300696a7c8",
+              "at": "2026-12-31T14:29:52.9449Z",
+              "ms": 1.517,
+              "code": 503,
+              "version": "v2.4.1",
+              "occupied": 7,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "e1483f3245ae9e11",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 503,
+                  "offset": 0,
+                  "ms": 1.517
+                },
+                {
+                  "id": "5b1561329b3b1b25",
+                  "parent": "e1483f3245ae9e11",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 503,
+                  "error": "workers_exhausted",
+                  "offset": 1.405,
+                  "ms": 0.004
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "rollback",
+        "start": {
+          "total": 20,
+          "failed": 13
+        },
+        "sample": {
+          "version": "v2.4.0",
+          "total": 24,
+          "failed": 0,
+          "full": 0,
+          "occupied": 0,
+          "limit": 7,
+          "p95": 35.649,
+          "codes": [
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204
+          ],
+          "signals": [],
+          "examples": [
+            {
+              "id": "9541c2ce6355d1777de5a7d8f0266540",
+              "at": "2026-12-31T14:29:53.597268Z",
+              "ms": 28.033,
+              "code": 204,
+              "version": "v2.4.0",
+              "occupied": 0,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "b0a16874b3d3a9f4",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 28.033
+                },
+                {
+                  "id": "4b42fccc3008920b",
+                  "parent": "b0a16874b3d3a9f4",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.367,
+                  "ms": 26.63
+                },
+                {
+                  "id": "874abfe261b1afd2",
+                  "parent": "4b42fccc3008920b",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-b",
+                  "offset": 4.564,
+                  "ms": 10.36
+                },
+                {
+                  "id": "949c2a0524f57bb7",
+                  "parent": "874abfe261b1afd2",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 12.305,
+                  "ms": 2.532
+                },
+                {
+                  "id": "1f2efa04f58c8529",
+                  "parent": "4b42fccc3008920b",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "primary",
+                  "offset": 15.041,
+                  "ms": 12.909
+                },
+                {
+                  "id": "917f738fcf496fdb",
+                  "parent": "1f2efa04f58c8529",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 25.388,
+                  "ms": 2.511
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "failover",
+        "start": {
+          "total": 20,
+          "failed": 13
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 24,
+          "occupied": 7,
+          "limit": 7,
+          "p95": 1.957,
+          "codes": [
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503
+          ],
+          "signals": [
+            {
+              "service": "checkout",
+              "error": "workers_exhausted",
+              "count": 24,
+              "code": 503
+            }
+          ],
+          "examples": [
+            {
+              "id": "ae875a46f7ec2d0032544a9f5e713ecf",
+              "at": "2026-12-31T14:29:52.944866Z",
+              "ms": 1.516,
+              "code": 503,
+              "version": "v2.4.1",
+              "occupied": 7,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "3f90c2797b176da9",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 503,
+                  "offset": 0,
+                  "ms": 1.516
+                },
+                {
+                  "id": "49d1372e9e0cf09f",
+                  "parent": "3f90c2797b176da9",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 503,
+                  "error": "workers_exhausted",
+                  "offset": 1.472,
+                  "ms": 0.003
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "drain",
+        "start": {
+          "total": 20,
+          "failed": 13
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 24,
+          "occupied": 7,
+          "limit": 7,
+          "p95": 2.141,
+          "codes": [
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503,
+            503
+          ],
+          "signals": [
+            {
+              "service": "checkout",
+              "error": "workers_exhausted",
+              "count": 24,
+              "code": 503
+            }
+          ],
+          "examples": [
+            {
+              "id": "d1fbfa4eda3687fd8807faca3999d08c",
+              "at": "2026-12-31T14:29:52.94492Z",
+              "ms": 1.372,
+              "code": 503,
+              "version": "v2.4.1",
+              "occupied": 7,
+              "limit": 7,
+              "spans": [
+                {
+                  "id": "ce332f9afb710859",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 503,
+                  "offset": 0,
+                  "ms": 1.372
+                },
+                {
+                  "id": "68907b2f5c4de602",
+                  "parent": "ce332f9afb710859",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 503,
+                  "error": "workers_exhausted",
+                  "offset": 1.306,
+                  "ms": 0.003
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "INC-473328DC22": {
+    "started": "2026-12-31T14:30:05.509329Z",
+    "branches": [
+      {
+        "action": "",
+        "start": {
+          "total": 20,
+          "failed": 10
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 12,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 72.034,
+          "codes": [
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504
+          ],
+          "signals": [
+            {
+              "service": "inventory",
+              "error": "reservation_deadline",
+              "target": "replica-b",
+              "count": 12,
+              "code": 504
+            }
+          ],
+          "examples": [
+            {
+              "id": "106d0cb15795a87d3ddd183b6728011b",
+              "at": "2026-12-31T14:30:06.530135Z",
+              "ms": 69.554,
+              "code": 504,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "2253dc2c9b46e165",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 0,
+                  "ms": 69.554
+                },
+                {
+                  "id": "428e4c54381fff63",
+                  "parent": "2253dc2c9b46e165",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 1.187,
+                  "ms": 68.111
+                },
+                {
+                  "id": "4683d1abfa541136",
+                  "parent": "428e4c54381fff63",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 504,
+                  "error": "reservation_deadline",
+                  "target": "replica-b",
+                  "offset": 3.605,
+                  "ms": 65.585
+                }
+              ]
+            },
+            {
+              "id": "e78dd4d5821c15df22ca989d1f8e5fc1",
+              "at": "2026-12-31T14:30:07.591268Z",
+              "ms": 22.753,
+              "code": 204,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "86bd8e5f58b0f266",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 22.753
+                },
+                {
+                  "id": "f8e636e600e0f925",
+                  "parent": "86bd8e5f58b0f266",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.436,
+                  "ms": 21.204
+                },
+                {
+                  "id": "17daca3eed3f7253",
+                  "parent": "f8e636e600e0f925",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.145,
+                  "ms": 9.196
+                },
+                {
+                  "id": "9da2ac46b8721876",
+                  "parent": "17daca3eed3f7253",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 10.689,
+                  "ms": 2.535
+                },
+                {
+                  "id": "50c31945902e1d1a",
+                  "parent": "f8e636e600e0f925",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "primary",
+                  "offset": 13.586,
+                  "ms": 8.936
+                },
+                {
+                  "id": "06cc75e56cf35163",
+                  "parent": "50c31945902e1d1a",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 20.032,
+                  "ms": 2.384
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "rollback",
+        "start": {
+          "total": 20,
+          "failed": 10
+        },
+        "sample": {
+          "version": "v2.4.0",
+          "total": 24,
+          "failed": 12,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 73.988,
+          "codes": [
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504
+          ],
+          "signals": [
+            {
+              "service": "inventory",
+              "error": "reservation_deadline",
+              "target": "replica-b",
+              "count": 12,
+              "code": 504
+            }
+          ],
+          "examples": [
+            {
+              "id": "2008cf1f30376b7025b9ea5ebae7d8f7",
+              "at": "2026-12-31T14:30:06.530611Z",
+              "ms": 69.062,
+              "code": 504,
+              "version": "v2.4.0",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "101268373cbad7df",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 0,
+                  "ms": 69.062
+                },
+                {
+                  "id": "a98437211f6924ed",
+                  "parent": "101268373cbad7df",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 1.301,
+                  "ms": 67.672
+                },
+                {
+                  "id": "db9504177a840be1",
+                  "parent": "a98437211f6924ed",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 504,
+                  "error": "reservation_deadline",
+                  "target": "replica-b",
+                  "offset": 3.511,
+                  "ms": 65.318
+                }
+              ]
+            },
+            {
+              "id": "2dccf0c9f0c2dcccbf119ef17bc77283",
+              "at": "2026-12-31T14:30:07.586609Z",
+              "ms": 23.845,
+              "code": 204,
+              "version": "v2.4.0",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "9c63ae42d64ef1ec",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 23.845
+                },
+                {
+                  "id": "d38d29a69240266d",
+                  "parent": "9c63ae42d64ef1ec",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.356,
+                  "ms": 22.43
+                },
+                {
+                  "id": "e759c0c3beb41741",
+                  "parent": "d38d29a69240266d",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.2,
+                  "ms": 9.169
+                },
+                {
+                  "id": "95e6a65ee0ae7184",
+                  "parent": "e759c0c3beb41741",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 10.776,
+                  "ms": 2.497
+                },
+                {
+                  "id": "086ef44852fd33e1",
+                  "parent": "d38d29a69240266d",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "primary",
+                  "offset": 13.558,
+                  "ms": 10.166
+                },
+                {
+                  "id": "a2c6102aa47533a9",
+                  "parent": "086ef44852fd33e1",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 21.44,
+                  "ms": 2.215
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "failover",
+        "start": {
+          "total": 20,
+          "failed": 10
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 12,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 72.373,
+          "codes": [
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504
+          ],
+          "signals": [
+            {
+              "service": "inventory",
+              "error": "reservation_deadline",
+              "target": "replica-b",
+              "count": 12,
+              "code": 504
+            }
+          ],
+          "examples": [
+            {
+              "id": "d58e1692398915f90e20a0b6ff4764fd",
+              "at": "2026-12-31T14:30:06.529901Z",
+              "ms": 70.041,
+              "code": 504,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "30e3bed5f7aecfcc",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 0,
+                  "ms": 70.041
+                },
+                {
+                  "id": "17a72c967f0938a1",
+                  "parent": "30e3bed5f7aecfcc",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 1.412,
+                  "ms": 68.439
+                },
+                {
+                  "id": "3a6dd63dd20b8909",
+                  "parent": "17a72c967f0938a1",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 504,
+                  "error": "reservation_deadline",
+                  "target": "replica-b",
+                  "offset": 3.893,
+                  "ms": 65.694
+                }
+              ]
+            },
+            {
+              "id": "d9bba4bad63d13ebdca8acc844d5087a",
+              "at": "2026-12-31T14:30:07.586472Z",
+              "ms": 23.988,
+              "code": 204,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "ed102c5daed97942",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 23.988
+                },
+                {
+                  "id": "244efac369eb8b3c",
+                  "parent": "ed102c5daed97942",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.427,
+                  "ms": 22.464
+                },
+                {
+                  "id": "79312e1fb962434b",
+                  "parent": "244efac369eb8b3c",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.339,
+                  "ms": 9.209
+                },
+                {
+                  "id": "5edbe735932ed185",
+                  "parent": "79312e1fb962434b",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 10.871,
+                  "ms": 2.578
+                },
+                {
+                  "id": "4782336868f6dc4e",
+                  "parent": "244efac369eb8b3c",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "standby",
+                  "offset": 13.76,
+                  "ms": 10.062
+                },
+                {
+                  "id": "a0b32fff0673532b",
+                  "parent": "4782336868f6dc4e",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 21.542,
+                  "ms": 2.222
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "drain",
+        "start": {
+          "total": 20,
+          "failed": 10
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 0,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 29.467,
+          "codes": [
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204,
+            204
+          ],
+          "signals": [],
+          "examples": [
+            {
+              "id": "ea20422bd5a6eae08445d9819b7efd42",
+              "at": "2026-12-31T14:30:07.078535Z",
+              "ms": 43.835,
+              "code": 204,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "6f70720d883dda65",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 43.835
+                },
+                {
+                  "id": "2055c5007aee7a0b",
+                  "parent": "6f70720d883dda65",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.121,
+                  "ms": 42.656
+                },
+                {
+                  "id": "8e9b9ceb97e93753",
+                  "parent": "2055c5007aee7a0b",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 6.476,
+                  "ms": 10.574
+                },
+                {
+                  "id": "29bd3998cbcbf4eb",
+                  "parent": "8e9b9ceb97e93753",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 14.778,
+                  "ms": 2.164
+                },
+                {
+                  "id": "30658d197336ee50",
+                  "parent": "2055c5007aee7a0b",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "primary",
+                  "offset": 17.203,
+                  "ms": 26.484
+                },
+                {
+                  "id": "8f235533a3542c16",
+                  "parent": "30658d197336ee50",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 41.461,
+                  "ms": 2.13
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "INC-1923FDA5DF": {
+    "started": "2026-12-31T14:30:20.191619Z",
+    "branches": [
+      {
+        "action": "",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 73.354,
+          "codes": [
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504
+          ],
+          "signals": [
+            {
+              "service": "payments",
+              "error": "acquirer_unavailable",
+              "target": "primary",
+              "count": 12,
+              "code": 502
+            },
+            {
+              "service": "inventory",
+              "error": "reservation_deadline",
+              "target": "replica-b",
+              "count": 12,
+              "code": 504
+            }
+          ],
+          "examples": [
+            {
+              "id": "c22605f559f758b078670a13cb23e4ab",
+              "at": "2026-12-31T14:30:21.172831Z",
+              "ms": 21.786,
+              "code": 502,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "5b3cf47fa608d9c3",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 0,
+                  "ms": 21.786
+                },
+                {
+                  "id": "e95cc115fe52f4ef",
+                  "parent": "5b3cf47fa608d9c3",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 1.782,
+                  "ms": 19.794
+                },
+                {
+                  "id": "13a74c1381117999",
+                  "parent": "e95cc115fe52f4ef",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.418,
+                  "ms": 8.677
+                },
+                {
+                  "id": "0d9ac4549fa99a2d",
+                  "parent": "13a74c1381117999",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 10.343,
+                  "ms": 2.615
+                },
+                {
+                  "id": "ceeb6e95e457ab1a",
+                  "parent": "e95cc115fe52f4ef",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 502,
+                  "error": "acquirer_unavailable",
+                  "target": "primary",
+                  "offset": 13.767,
+                  "ms": 7.696
+                }
+              ]
+            },
+            {
+              "id": "a1c070d336bc02f3442c80d707336c8b",
+              "at": "2026-12-31T14:30:21.195045Z",
+              "ms": 69.497,
+              "code": 504,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "ad89074dfd6f4868",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 0,
+                  "ms": 69.497
+                },
+                {
+                  "id": "8f7a08cd28a118f4",
+                  "parent": "ad89074dfd6f4868",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 1.17,
+                  "ms": 68.154
+                },
+                {
+                  "id": "820242b96ba67c1c",
+                  "parent": "8f7a08cd28a118f4",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 504,
+                  "error": "reservation_deadline",
+                  "target": "replica-b",
+                  "offset": 3.526,
+                  "ms": 65.375
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "rollback",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.0",
+          "total": 24,
+          "failed": 24,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 71.377,
+          "codes": [
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504,
+            502,
+            504
+          ],
+          "signals": [
+            {
+              "service": "payments",
+              "error": "acquirer_unavailable",
+              "target": "primary",
+              "count": 12,
+              "code": 502
+            },
+            {
+              "service": "inventory",
+              "error": "reservation_deadline",
+              "target": "replica-b",
+              "count": 12,
+              "code": 504
+            }
+          ],
+          "examples": [
+            {
+              "id": "e874655a28746a7c9c23a5fc9972e64d",
+              "at": "2026-12-31T14:30:21.173152Z",
+              "ms": 21.131,
+              "code": 502,
+              "version": "v2.4.0",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "a9f3f547863c134d",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 0,
+                  "ms": 21.131
+                },
+                {
+                  "id": "45386281d56de613",
+                  "parent": "a9f3f547863c134d",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 1.52,
+                  "ms": 19.329
+                },
+                {
+                  "id": "4f2813dc14d79e18",
+                  "parent": "45386281d56de613",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.009,
+                  "ms": 8.759
+                },
+                {
+                  "id": "6ca68f00a497fbe1",
+                  "parent": "4f2813dc14d79e18",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 10.022,
+                  "ms": 2.649
+                },
+                {
+                  "id": "33d06f60cc72f737",
+                  "parent": "45386281d56de613",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 502,
+                  "error": "acquirer_unavailable",
+                  "target": "primary",
+                  "offset": 13.393,
+                  "ms": 7.317
+                }
+              ]
+            },
+            {
+              "id": "fb3455a9065f9bd848906557978bf2fd",
+              "at": "2026-12-31T14:30:21.194725Z",
+              "ms": 71.377,
+              "code": 504,
+              "version": "v2.4.0",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "4e67300addde98dc",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 0,
+                  "ms": 71.377
+                },
+                {
+                  "id": "4546b5acaf967221",
+                  "parent": "4e67300addde98dc",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 1.458,
+                  "ms": 69.685
+                },
+                {
+                  "id": "0f7dfe4b74f43775",
+                  "parent": "4546b5acaf967221",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 504,
+                  "error": "reservation_deadline",
+                  "target": "replica-b",
+                  "offset": 4.122,
+                  "ms": 66.114
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "failover",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 12,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 72.076,
+          "codes": [
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504,
+            204,
+            504
+          ],
+          "signals": [
+            {
+              "service": "inventory",
+              "error": "reservation_deadline",
+              "target": "replica-b",
+              "count": 12,
+              "code": 504
+            }
+          ],
+          "examples": [
+            {
+              "id": "bf09feadbf071f49a698fa91a8eaf8a9",
+              "at": "2026-12-31T14:30:21.197084Z",
+              "ms": 72.076,
+              "code": 504,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "8e79c4e28591716f",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 0,
+                  "ms": 72.076
+                },
+                {
+                  "id": "a00ca5c8e72355d3",
+                  "parent": "8e79c4e28591716f",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 504,
+                  "offset": 1.556,
+                  "ms": 70.404
+                },
+                {
+                  "id": "69e64627de02f542",
+                  "parent": "a00ca5c8e72355d3",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 504,
+                  "error": "reservation_deadline",
+                  "target": "replica-b",
+                  "offset": 6.723,
+                  "ms": 65.144
+                }
+              ]
+            },
+            {
+              "id": "351a84ab5490342b86dbf17f1c3429cd",
+              "at": "2026-12-31T14:30:22.228531Z",
+              "ms": 22.639,
+              "code": 204,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "a0d2c6f35305854b",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 0,
+                  "ms": 22.639
+                },
+                {
+                  "id": "4cfa0f53c7e91c08",
+                  "parent": "a0d2c6f35305854b",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 204,
+                  "offset": 1.174,
+                  "ms": 21.404
+                },
+                {
+                  "id": "74276cc98f9ea013",
+                  "parent": "4cfa0f53c7e91c08",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 3.251,
+                  "ms": 9.066
+                },
+                {
+                  "id": "4796c1f62a4c2fc3",
+                  "parent": "74276cc98f9ea013",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 9.658,
+                  "ms": 2.539
+                },
+                {
+                  "id": "9400b8285cd3f8ec",
+                  "parent": "4cfa0f53c7e91c08",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 204,
+                  "target": "standby",
+                  "offset": 12.446,
+                  "ms": 10.07
+                },
+                {
+                  "id": "8410c701a6b878f1",
+                  "parent": "9400b8285cd3f8ec",
+                  "service": "ledger",
+                  "operation": "POST /charges",
+                  "code": 204,
+                  "offset": 20.352,
+                  "ms": 2.096
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "action": "drain",
+        "start": {
+          "total": 20,
+          "failed": 20
+        },
+        "sample": {
+          "version": "v2.4.1",
+          "total": 24,
+          "failed": 24,
+          "full": 0,
+          "occupied": 0,
+          "limit": 6,
+          "p95": 29.093,
+          "codes": [
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502,
+            502
+          ],
+          "signals": [
+            {
+              "service": "payments",
+              "error": "acquirer_unavailable",
+              "target": "primary",
+              "count": 24,
+              "code": 502
+            }
+          ],
+          "examples": [
+            {
+              "id": "aa820e9a897570c42401e95eccdc932a",
+              "at": "2026-12-31T14:30:21.172857Z",
+              "ms": 21.344,
+              "code": 502,
+              "version": "v2.4.1",
+              "occupied": 0,
+              "limit": 6,
+              "spans": [
+                {
+                  "id": "c2fbf35129391ff8",
+                  "service": "gateway",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 0,
+                  "ms": 21.344
+                },
+                {
+                  "id": "06060cb0cbb199ef",
+                  "parent": "c2fbf35129391ff8",
+                  "service": "checkout",
+                  "operation": "POST /checkout",
+                  "code": 502,
+                  "offset": 1.786,
+                  "ms": 19.394
+                },
+                {
+                  "id": "d419ec711fced060",
+                  "parent": "06060cb0cbb199ef",
+                  "service": "inventory",
+                  "operation": "POST /reserve",
+                  "code": 204,
+                  "target": "replica-a",
+                  "offset": 4.348,
+                  "ms": 9.084
+                },
+                {
+                  "id": "5db03fd84585465d",
+                  "parent": "d419ec711fced060",
+                  "service": "ledger",
+                  "operation": "POST /reservations",
+                  "code": 204,
+                  "offset": 10.39,
+                  "ms": 2.466
+                },
+                {
+                  "id": "3ddea2bec6301239",
+                  "parent": "06060cb0cbb199ef",
+                  "service": "payments",
+                  "operation": "POST /charge",
+                  "code": 502,
+                  "error": "acquirer_unavailable",
+                  "target": "primary",
+                  "offset": 13.787,
+                  "ms": 7.196
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

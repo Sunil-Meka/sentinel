@@ -805,7 +805,7 @@ main.frame {
 .reset:hover {
   color: #fff;
 }
-.more svg:last-child {
+.more svg:last-child:not(:first-child) {
   margin-left: auto;
 }
 .case-bottom {

@@ -52,6 +52,7 @@ func (c *Console) Handler(port int) http.Handler {
 		send(w, 200, t)
 	})
 	mux.HandleFunc("GET /api/evaluations", func(w http.ResponseWriter, r *http.Request) { send(w, 200, c.Results) })
+	mux.HandleFunc("POST /api/reports/{id}/compare", c.compare)
 	mux.HandleFunc("POST /api/runs", c.start)
 	mux.HandleFunc("POST /api/runs/{id}/decision", c.decide)
 	mux.HandleFunc("POST /api/runs/{id}/reset", c.reset)
@@ -144,6 +145,8 @@ func respondError(w http.ResponseWriter, err error) {
 	switch {
 	case errors.Is(err, os.ErrNotExist):
 		send(w, 404, problem("Incident not found."))
+	case errors.Is(err, incident.ErrComparing):
+		send(w, 429, problem(err.Error()))
 	case errors.Is(err, incident.ErrConflict):
 		send(w, 409, problem(err.Error()))
 	case errors.Is(err, incident.ErrInvalid):
@@ -200,6 +203,20 @@ func (c *Console) reset(w http.ResponseWriter, r *http.Request) {
 	c.Runner.Wake(id)
 	send(w, 200, nil)
 }
+func (c *Console) compare(w http.ResponseWriter, r *http.Request) {
+	if !read(w, r, &struct{}{}) {
+		return
+	}
+	result, err := c.Engine.Compare(r.Context(), r.PathValue("id"))
+	if err != nil {
+		if r.Context().Err() == nil {
+			respondError(w, err)
+		}
+		return
+	}
+	send(w, http.StatusOK, result)
+}
+
 func (c *Console) report(w http.ResponseWriter, r *http.Request) {
 	run, err := c.Engine.Report(r.PathValue("id"))
 	if err != nil {

@@ -26,10 +26,11 @@ jobs:
       - name: Check source and dependencies
         run: |
           go mod verify
-          test -z "$(gofmt -l ./internal ./cmd main.go)"
-          go vet ./...
+          test -z "$(gofmt -l ./internal ./cmd ./*.go)"
+          go vet -tags=integration ./...
           npm --prefix web run check
           npm --prefix web run tour
+          git diff --quiet -- docs/tour.html || { echo "Rebuild the offline tour with npm --prefix web run tour"; exit 1; }
       - name: Verify the lab and approval boundaries
         run: go test -race ./...
       - name: Exercise the browser and accessibility flows

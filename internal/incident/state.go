@@ -106,6 +106,7 @@ var (
 type Engine struct {
 	mu         sync.Mutex
 	work       sync.Mutex
+	comparing  sync.Mutex
 	store      store
 	active     checkpoint
 	net        *lab.Lab
@@ -269,7 +270,7 @@ func (e *Engine) Reset(id string, revision int) error {
 	if !r.Terminal() {
 		r.transition(Canceled, "Sandbox reset", "The operator ended the drill before recovery. No remediation ran.")
 	}
-	if err := e.store.save(r.ID+".json", &r); err != nil {
+	if err := e.store.save(r.ID+".json", archivedRun{Run: &r, Config: &e.active.Config}); err != nil {
 		return err
 	}
 	if err := e.commitLocked(checkpoint{Schema: 1}); err != nil {

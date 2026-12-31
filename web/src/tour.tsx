@@ -7,11 +7,13 @@ import {
   CircleHelp,
   ClipboardList,
   History,
+  GitFork,
   ShieldCheck,
   TriangleAlert,
 } from "lucide-react"
 import { Challenge, type Guess } from "./Rail"
-import { Dialog, EvidenceView, Timeline, TraceView } from "./Details"
+import { Outcomes, type Comparison } from "./Alternatives"
+import { Dialog, EvidenceView, Timeline, TraceView, SampleView } from "./Details"
 import { Playback } from "./Playback"
 import { modelName, type Run } from "./domain"
 import "./styles.css"
@@ -23,6 +25,7 @@ import "./tour.css"
 // The tour is a standalone build. Only the checked-in, synthetic case exports
 // are injected. It does not import the live stream or any mutation endpoints.
 declare const __SENTINEL_CASES__: Run[]
+declare const __SENTINEL_ALTERNATIVES__: Record<string, Comparison>
 declare const __SENTINEL_ICON__: string
 
 const cases = __SENTINEL_CASES__
@@ -38,7 +41,7 @@ function Tour() {
   const [index, choose] = useState(0)
   const [answers, save] = useState<Record<string, Guess>>({})
   const [selected, select] = useState("")
-  const [modal, show] = useState<"evidence" | "about" | "timeline" | null>(null)
+  const [modal, show] = useState<"evidence" | "about" | "timeline" | "alternatives" | null>(null)
   const r = cases[index]
   const answer = answers[r.id]
   const f = r.finding!
@@ -137,6 +140,10 @@ function Tour() {
                 <ClipboardList size={16} />
                 Inspect evidence
               </button>
+              <button className="more" onClick={() => show("alternatives")}>
+                <GitFork size={16} />
+                Compare fixes
+              </button>
               <button className="more" onClick={() => show("timeline")}>
                 <History size={16} />
                 View timeline
@@ -177,7 +184,9 @@ function Tour() {
               ? "About Sentinel"
               : modal === "timeline"
                 ? "Recorded timeline · UTC"
-                : "Investigation evidence"
+                : modal === "alternatives"
+                  ? "Recorded alternatives"
+                  : "Investigation evidence"
           }
           close={() => show(null)}
         >
@@ -200,6 +209,11 @@ function Tour() {
                 predictions stay in this tab.
               </p>
             </div>
+          ) : modal === "alternatives" ? (
+            <Outcomes
+              data={__SENTINEL_ALTERNATIVES__[r.id]}
+              detail={(s, label) => <SampleView s={s} label={label} />}
+            />
           ) : modal === "timeline" ? (
             <Timeline r={r} />
           ) : (

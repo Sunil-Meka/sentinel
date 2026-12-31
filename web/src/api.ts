@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react"
 import type { Meta, Metrics, Run } from "./domain"
 
-export async function request<T>(path: string, body?: unknown): Promise<T> {
+export async function request<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const res = await fetch(
     "/api/" + path,
     body === undefined
-      ? {}
+      ? { signal }
       : {
           method: "POST",
+          signal,
           headers: { "Content-Type": "application/json", "X-Sentinel": "console" },
           body: JSON.stringify(body),
         },

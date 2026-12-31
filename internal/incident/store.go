@@ -77,6 +77,14 @@ func (s store) load() (checkpoint, error) {
 }
 
 func (s store) report(id string) (*Run, error) {
+	a, err := s.archive(id)
+	if err != nil {
+		return nil, err
+	}
+	return a.Run, nil
+}
+
+func (s store) archive(id string) (*archivedRun, error) {
 	if !validID.MatchString(id) {
 		return nil, os.ErrNotExist
 	}
@@ -84,9 +92,12 @@ func (s store) report(id string) (*Run, error) {
 	if err != nil {
 		return nil, err
 	}
-	var r Run
+	var r archivedRun
 	if err = json.Unmarshal(b, &r); err != nil {
 		return nil, fmt.Errorf("read report: %w", err)
+	}
+	if r.Run == nil || r.ID != id || !r.Terminal() {
+		return nil, errors.New("invalid archived incident")
 	}
 	return &r, nil
 }
