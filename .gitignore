@@ -11,3 +11,4 @@ test-results/
 /bin/
 /dist/
 /web/dist/
+/web/static/app/

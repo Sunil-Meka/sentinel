@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Own only the child processes started here. No global daemons or model pulls.
+set -eu
+cd "$(dirname "$0")"
+port=${SENTINEL_PORT:-7474}
+data=${SENTINEL_DATA:-.sentinel}
+profile=${SENTINEL_MODE:-auto}
+mkdir -p "$data/bin"
+if [[ "$profile" != auto && "$profile" != light && "$profile" != build ]]; then
+  echo "SENTINEL_MODE must be auto, light or build" >&2
+  exit 1
+fi
+
+node_ok() {
+  node -e 'const [m,n]=process.versions.node.split(".").map(Number);process.exit((m===20&&n>=19)||(m===22&&n>=12)||m>22?0:1)' >/dev/null 2>&1
+}
+if ! node_ok; then
+  for nodebin in "$HOME"/.nvm/versions/node/v*/bin; do
+    [[ -x "$nodebin/node" ]] || continue
+    export PATH="$nodebin:$PATH"
+    if node_ok; then break; fi
+  done
+fi
+if ! node_ok; then echo "Install Node 22.12+ to build the console." >&2; exit 1; fi
+
+echo "Building the Sentinel console…"
+(
+ cd web
+ if [[ ! -x node_modules/.bin/vite || package-lock.json -nt node_modules/.package-lock.json ]]; then
+   npm ci --ignore-scripts --no-fund --no-audit
+ fi
+ npm run build
+)
+go build -trimpath -o "$data/bin/sentinel" .
+if [[ "$profile" == build ]]; then exit 0; fi
+
+app_pid=
+temporal_pid=
+ollama_pid=
+cleanup() {
+  trap - INT TERM EXIT
+  for child in "$app_pid" "$temporal_pid" "$ollama_pid"; do
+    if [[ -n "$child" ]]; then
+      kill -TERM "$child" 2>/dev/null || true
+      wait "$child" 2>/dev/null || true
+    fi
+  done
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM
+args=(-port "$port" -data "$data/state")
+if [[ "$profile" == auto ]]; then
+  if [[ -n "${SENTINEL_TEMPORAL_PORT:-}" ]]; then
+    args+=(-temporal-port "$SENTINEL_TEMPORAL_PORT")
+  elif command -v temporal >/dev/null 2>&1; then
+    echo "Starting a private Temporal development server…"
+    temporal server start-dev --ip 127.0.0.1 --port 17473 --headless --db-filename "$data/temporal.db" --log-level error >"$data/temporal.log" 2>&1 &
+    temporal_pid=$!
+    for i in {1..60}; do
+      kill -0 "$temporal_pid" 2>/dev/null || break
+      if (echo > /dev/tcp/127.0.0.1/17473) 2>/dev/null; then
+        sleep .3
+        if kill -0 "$temporal_pid" 2>/dev/null; then args+=(-temporal-port 17473); fi
+        break
+      fi
+      sleep .2
+    done
+  fi
+  model=${SENTINEL_MODEL:-llama3}
+  if [[ -n "${SENTINEL_OLLAMA_PORT:-}" ]]; then
+    args+=(-ollama-port "$SENTINEL_OLLAMA_PORT" -model "$model")
+  elif curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+    args+=(-model "$model")
+  elif command -v ollama >/dev/null 2>&1 && [[ -d "${OLLAMA_MODELS:-$HOME/.ollama/models}/manifests/registry.ollama.ai/library/${model%%:*}" ]]; then
+    echo "Looking for the installed $model model…"
+    OLLAMA_HOST=127.0.0.1:17474 OLLAMA_NO_CLOUD=1 OLLAMA_NOPRUNE=1 OLLAMA_NUM_PARALLEL=1 ollama serve >"$data/ollama.log" 2>&1 &
+    ollama_pid=$!
+    for i in {1..40}; do
+      kill -0 "$ollama_pid" 2>/dev/null || break
+      if curl -fsS --max-time 1 http://127.0.0.1:17474/api/tags >/dev/null 2>&1; then
+        if kill -0 "$ollama_pid" 2>/dev/null; then args+=(-ollama-port 17474 -model "$model"); fi
+        break
+      fi
+      sleep .25
+    done
+  fi
+fi
+"$data/bin/sentinel" "${args[@]}" &
+app_pid=$!
+wait "$app_pid"

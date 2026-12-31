@@ -1,98 +1,137 @@
-// Sentinel's local incident lab only listens on loopback.
+// Sentinel is a loopback-only checkout reliability lab.
 package main
 
 import (
-	"bufio"
+	"context"
+	"embed"
+	"encoding/json"
+	"errors"
+	"flag"
 	"fmt"
-	"io"
+	"io/fs"
+	"log/slog"
+	"net"
 	"net/http"
-	"net/http/httptest"
 	"os"
-	"strings"
+	"os/signal"
+	"path/filepath"
+	"syscall"
 	"time"
+
+	"sentinel/internal/console"
+	"sentinel/internal/incident"
+	"sentinel/internal/investigate"
+	"sentinel/internal/runner"
 )
 
-type release struct {
-	version string
-	slots   chan struct{}
-	leak    bool
-}
-
-func (r release) ServeHTTP(w http.ResponseWriter, req *http.Request) {
-	w.Header().Set("X-Release", r.version)
-	select {
-	case r.slots <- struct{}{}:
-		if !r.leak {
-			defer func() { <-r.slots }()
-		}
-		w.WriteHeader(http.StatusOK)
-	default:
-		http.Error(w, "worker pool exhausted", http.StatusServiceUnavailable)
-	}
-}
-
-func probe(out io.Writer, version string, leak bool) (int, error) {
-	r := release{version, make(chan struct{}, 4), leak}
-	server := httptest.NewServer(r)
-	defer server.Close()
-	client := server.Client()
-	client.Timeout = 2 * time.Second
-	failures := 0
-	const requests = 10
-	for i := 0; i < requests; i++ {
-		resp, err := client.Post(server.URL+"/checkout", "application/json", nil)
-		if err != nil {
-			return 0, err
-		}
-		io.Copy(io.Discard, resp.Body)
-		resp.Body.Close()
-		switch resp.StatusCode {
-		case http.StatusOK:
-		case http.StatusServiceUnavailable:
-			failures++
-		default:
-			return 0, fmt.Errorf("unexpected response %s", resp.Status)
-		}
-	}
-	fmt.Fprintf(out, "checkout %s  |  %d/%d HTTP 503  |  %d/%d worker slots occupied after traffic\n", version, failures, requests, len(r.slots), cap(r.slots))
-	return failures, nil
-}
-
-func run(in io.Reader, out io.Writer) error {
-	baseline, err := probe(out, "v1", false)
-	if err != nil {
-		return err
-	}
-	if baseline != 0 {
-		return fmt.Errorf("unhealthy baseline")
-	}
-	failures, err := probe(out, "v2", true)
-	if err != nil {
-		return err
-	}
-	if failures == 0 {
-		return fmt.Errorf("expected incident did not occur")
-	}
-	fmt.Fprintln(out, "Errors appeared after v2. Type rollback to rerun v1 and verify recovery.")
-	answer, err := bufio.NewReader(in).ReadString('\n')
-	if err != nil || strings.TrimSpace(answer) != "rollback" {
-		fmt.Fprintln(out, "No approval. Lab ended without rollback.")
-		return nil
-	}
-	failures, err = probe(out, "v1", false)
-	if err != nil {
-		return err
-	}
-	if failures != 0 {
-		return fmt.Errorf("recovery failed")
-	}
-	fmt.Fprintln(out, "Recovery verified.")
-	return nil
-}
+//go:embed web/static benchmarks/*.json
+var embedded embed.FS
 
 func main() {
-	if err := run(os.Stdin, os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+	if err := run(); err != nil {
+		slog.Error("sentinel stopped", "error", err)
 		os.Exit(1)
 	}
+}
+
+func run() error {
+	port := flag.Int("port", 7474, "local console port")
+	dir := flag.String("data", ".sentinel/state", "checkpoint directory")
+	model := flag.String("model", "", "installed local Ollama model")
+	ollama := flag.Int("ollama-port", 11434, "local Ollama port")
+	temporal := flag.Int("temporal-port", 0, "local Temporal dev server port, zero for in-process workflows")
+	flag.Parse()
+
+	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer cancel()
+	assets, _ := fs.Sub(embedded, "web/static/app")
+	if _, err := fs.Stat(assets, "index.html"); err != nil {
+		return errors.New("console not built, run ./start first")
+	}
+	var results []json.RawMessage
+	files, err := embedded.ReadDir("benchmarks")
+	if err != nil {
+		return err
+	}
+	for _, file := range files {
+		b, err := embedded.ReadFile("benchmarks/" + file.Name())
+		if err != nil || !json.Valid(b) {
+			return errors.New("invalid benchmark capture")
+		}
+		results = append(results, json.RawMessage(b))
+	}
+
+	listener, err := net.Listen("tcp4", fmt.Sprintf("127.0.0.1:%d", *port))
+	if err != nil {
+		return err
+	}
+	defer listener.Close()
+	if err := os.MkdirAll(*dir, 0700); err != nil {
+		return err
+	}
+	guard, err := os.OpenFile(filepath.Join(*dir, ".lock"), os.O_CREATE|os.O_RDWR, 0600)
+	if err != nil {
+		return err
+	}
+	defer guard.Close()
+	if err := syscall.Flock(int(guard.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+		return fmt.Errorf("cannot lock the lab directory (already running?): %w", err)
+	}
+
+	var analyst investigate.Analyst
+	if *model != "" {
+		m, err := investigate.LocalModel(ctx, *ollama, *model)
+		if err != nil {
+			slog.Warn("using evidence engine, local model unavailable", "reason", err)
+		} else {
+			analyst = m
+		}
+	}
+	engine, err := incident.New(*dir, analyst, 100*time.Millisecond)
+	if err != nil {
+		return err
+	}
+	defer engine.Close()
+	var driver runner.Driver
+	if *temporal != 0 {
+		driver, err = runner.Temporal(ctx, engine, *temporal)
+		if err != nil {
+			return fmt.Errorf("connect Temporal: %w", err)
+		}
+	} else {
+		driver = runner.Local(ctx, engine)
+	}
+	defer driver.Close()
+
+	c := console.Console{Engine: engine, Runner: driver, Assets: assets, Results: results}
+	srv := &http.Server{
+		Handler: c.Handler(listener.Addr().(*net.TCPAddr).Port), ReadHeaderTimeout: 4 * time.Second, ReadTimeout: 10 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16 << 10,
+		BaseContext: func(net.Listener) context.Context { return ctx },
+	}
+	driveDone := make(chan struct{})
+	go func() { defer close(driveDone); engine.Drive(ctx) }()
+	stopped := make(chan error, 1)
+	go func() { stopped <- srv.Serve(listener) }()
+	fmt.Printf("\nSentinel   http://%s\nWorkflow   %s\n", listener.Addr(), driver.Name())
+	if engine.Model() == "" {
+		fmt.Println("Analysis   Evidence engine")
+	} else {
+		fmt.Printf("Analysis   %s + evidence engine\n", engine.Model())
+	}
+	fmt.Println("Press Ctrl+C to stop.")
+	select {
+	case <-ctx.Done():
+	case err = <-stopped:
+		cancel()
+	}
+	shutdown, done := context.WithTimeout(context.Background(), 4*time.Second)
+	defer done()
+	if closeErr := srv.Shutdown(shutdown); closeErr != nil {
+		_ = srv.Close()
+	}
+	<-driveDone
+	if err != nil && !errors.Is(err, http.ErrServerClosed) {
+		return err
+	}
+	return nil
 }
