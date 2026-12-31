@@ -52,8 +52,8 @@ func fakeLocal(t *testing.T, reply func(string) any) *Ollama {
 func TestStructuredToolAndAssessment(t *testing.T) {
 	m := fakeLocal(t, func(prompt string) any {
 		var response string
-		if strings.Contains(prompt, "Triage") {
-			response = `{"tool":"check_workers"}`
+		if strings.Contains(prompt, "triaging a deployment") {
+			response = `{"observation":"All workers occupied","tool":"check_workers"}`
 		} else {
 			if !strings.Contains(prompt, "workers_exhausted") {
 				t.Error("missing signal")
@@ -105,5 +105,30 @@ func TestOfflineAndCancellation(t *testing.T) {
 	}
 	if _, err := Collect(ctx, nil, true, 1); err == nil {
 		t.Fatal("canceled sample succeeded")
+	}
+}
+
+func TestToolInputOnlyDescribesTheAlert(t *testing.T) {
+	w := Window{Limit: 7, Total: 20}
+	cases := []struct {
+		failed, busy int
+		codes        []int
+		want         string
+	}{
+		{0, 0, nil, "All 20 requests succeeded. All 7 workers are free."},
+		{13, 7, []int{503}, "Some requests fail. 13 of 20 requests return HTTP 503. All 7 workers are occupied, even after requests complete."},
+		{20, 0, []int{502}, "Every request returns the same error. 20 of 20 requests return HTTP 502. All 7 workers are free."},
+		{10, 0, []int{504}, "Some requests fail. 10 of 20 requests return HTTP 504. All 7 workers are free."},
+		{20, 0, []int{504, 502}, "Different requests fail in different ways. 20 of 20 requests fail with HTTP 502 or HTTP 504. All 7 workers are free."},
+		{3, 2, []int{502, 502}, "Some requests fail. 3 of 20 requests return HTTP 502. 2 of 7 workers are occupied."},
+	}
+	for _, tc := range cases {
+		w.Failed, w.Occupied, w.Signals = tc.failed, tc.busy, nil
+		for _, code := range tc.codes {
+			w.Signals = append(w.Signals, Signal{Service: "hidden", Error: "hidden", Target: "hidden", Code: code})
+		}
+		if got := alert(w); got != tc.want {
+			t.Errorf("alert %q, want %q", got, tc.want)
+		}
 	}
 }

@@ -104,23 +104,65 @@ func (m *Ollama) generate(ctx context.Context, prompt string, schema string, max
 	return nil
 }
 
-const toolSchema = `{"type":"object","properties":{"tool":{"type":"string","enum":["trace_failures","check_workers","compare_release"]}},"required":["tool"],"additionalProperties":false}`
+const toolSchema = `{"type":"object","properties":{"observation":{"type":"string"},"tool":{"type":"string","enum":["trace_failures","check_workers","compare_release"]}},"required":["observation","tool"],"additionalProperties":false}`
+
+// Use aggregate observations for triage. The identities of failing services,
+// release comparison and possible remedies stay out of this first request.
+func alert(w Window) string {
+	var statuses []string
+	for _, sig := range w.Signals {
+		statuses = append(statuses, fmt.Sprintf("HTTP %d", sig.Code))
+	}
+	slices.Sort(statuses)
+	statuses = slices.Compact(statuses)
+	var symptom string
+	switch {
+	case w.Failed == 0:
+		symptom = fmt.Sprintf("All %d requests succeeded.", w.Total)
+	case len(statuses) > 1:
+		symptom = fmt.Sprintf("Different requests fail in different ways. %d of %d requests fail with %s.", w.Failed, w.Total, strings.Join(statuses, " or "))
+	case len(statuses) == 1:
+		prefix := "Some requests fail."
+		if w.Failed == w.Total {
+			prefix = "Every request returns the same error."
+		}
+		symptom = fmt.Sprintf("%s %d of %d requests return %s.", prefix, w.Failed, w.Total, statuses[0])
+	default:
+		symptom = fmt.Sprintf("%d of %d requests failed.", w.Failed, w.Total)
+	}
+	switch {
+	case w.Limit == 0:
+		return symptom
+	case w.Occupied == 0:
+		return fmt.Sprintf("%s All %d workers are free.", symptom, w.Limit)
+	case w.Occupied == w.Limit:
+		return fmt.Sprintf("%s All %d workers are occupied, even after requests complete.", symptom, w.Limit)
+	default:
+		return fmt.Sprintf("%s %d of %d workers are occupied.", symptom, w.Occupied, w.Limit)
+	}
+}
 
 func (m *Ollama) Choose(ctx context.Context, w Window) (Tool, error) {
-	var codes []int
-	for _, s := range w.Signals {
-		codes = append(codes, s.Code)
-	}
-	prompt := fmt.Sprintf(`Triage checkout after a deployment. Pick one read-only tool for the highest-value next observation.
-- check_workers: best when the worker count has reached its limit, to see whether the pool stayed full during failures.
-- compare_release: best when every request fails despite available workers, to test a rollback hypothesis safely.
-- trace_failures: best when only a subset fails with free workers, to identify a problematic replica or path.
-Observed status codes: %v. Failed requests: %d of %d. Busy workers: %d of %d. Return JSON only.`, codes, w.Failed, w.Total, w.Occupied, w.Limit)
+	prompt := fmt.Sprintf(`You are triaging a deployment. Pick the best tool to investigate the following alert.
+%s
+Tools:
+- check_workers: investigate exhausted checkout workers
+- compare_release: find out if a rollback would stop a uniform failure on all requests
+- trace_failures: localize partial or mixed failures
+Return your JSON object with the most important symptom first and the relevant tool second.`, alert(w))
+	// The model names the symptom before choosing a tool. Its restatement
+	// is discarded. Only measured evidence is presented as an observation.
 	var r struct {
-		Tool Tool `json:"tool"`
+		Observation string `json:"observation"`
+		Tool        Tool   `json:"tool"`
 	}
-	err := m.generate(ctx, prompt, toolSchema, 48, &r)
-	return r.Tool, err
+	if err := m.generate(ctx, prompt, toolSchema, 90, &r); err != nil {
+		return "", err
+	}
+	if strings.TrimSpace(r.Observation) == "" {
+		return "", errors.New("missing tool observation")
+	}
+	return r.Tool, nil
 }
 
 const answerSchema = `{"type":"object","properties":{"cause":{"type":"string","enum":["worker_leak","payment_outage","slow_replica","multiple_failures","healthy","inconclusive"]},"reference":{"type":"string","enum":["trace_failures","check_workers","compare_release"]},"summary":{"type":"string"}},"required":["cause","reference","summary"],"additionalProperties":false}`
