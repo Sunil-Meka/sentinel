@@ -7,8 +7,9 @@
     "build": "tsc --noEmit && vite build",
     "e2e": "playwright test",
     "dev": "vite --host 127.0.0.1",
-    "format": "prettier --write src tests *.ts",
-    "check": "prettier --check src tests *.ts"
+    "format": "prettier --write src tests scripts *.ts",
+    "check": "prettier --check src tests scripts *.ts",
+    "tour": "node scripts/tour.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "6.0.2",

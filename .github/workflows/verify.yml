@@ -29,6 +29,7 @@ jobs:
           test -z "$(gofmt -l ./internal ./cmd main.go)"
           go vet ./...
           npm --prefix web run check
+          npm --prefix web run tour
       - name: Verify the lab and approval boundaries
         run: go test -race ./...
       - name: Exercise the browser and accessibility flows

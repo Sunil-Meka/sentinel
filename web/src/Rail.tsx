@@ -176,7 +176,7 @@ function Strip({ sample: s, subtitle, fallback }: { sample: Sample; subtitle: st
   )
 }
 
-function Challenge({ r, commands }: { r: Run; commands: Commands }) {
+export function Challenge({ r, commands }: { r: Run; commands: Pick<Commands, "reveal" | "evidence"> }) {
   const [selected, setSelected] = useState<Guess>()
   const c = r.case
   return (

@@ -1,0 +1,204 @@
+.tour .frame {
+  max-width: 1380px;
+}
+.tour .site-bar .frame {
+  gap: 18px;
+}
+.tour .guide-link {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tour-badge {
+  background: #173235;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 540;
+  border-radius: 20px;
+  padding: 5px 11px;
+}
+.tour-title {
+  margin: 33px 0 21px;
+}
+.tour-title p {
+  margin-top: 9px;
+}
+.case-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 17px;
+}
+.case-nav button {
+  padding: 9px 15px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  color: #b1c7df;
+  font-size: 13px;
+  font-weight: 530;
+  background: var(--surface);
+}
+.case-nav button[aria-pressed="true"] {
+  background: #183634;
+  border-color: #32766b;
+  color: var(--green);
+}
+.case-nav button:hover {
+  border-color: var(--green);
+}
+.case-nav i {
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.case-nav span {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tour-map {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.tour-map .clip-buttons {
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.tour-map .playback {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  border: 0;
+}
+.tour-map .playback .map {
+  margin: 15px 0;
+  min-height: clamp(320px, 46cqw, 495px);
+}
+.tour-map .playback .device {
+  width: clamp(102px, 15cqw, 157px);
+}
+.tour-map .playback .device-label strong {
+  font-size: 15px;
+}
+.tour-map .playback .device-label small {
+  font-size: 12px;
+}
+.tour-map .transport {
+  padding: 17px 24px 10px;
+  gap: 18px;
+}
+.tour-map .play-status {
+  padding: 0 24px 19px;
+}
+.tour .callout {
+  margin: 16px 0 7px;
+}
+.tour .callout p {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.tour .case-bottom > .primary {
+  margin-bottom: 5px;
+}
+.tour-waterfall {
+  margin-top: 20px;
+  padding: 24px;
+}
+.tour-waterfall h2 {
+  margin-bottom: 14px;
+}
+.tour-note {
+  margin-top: 20px;
+  text-align: center;
+  font-size: 13px;
+}
+.tour .explanation p + p {
+  margin-top: 16px;
+}
+@media (max-width: 730px) {
+  .tour .site-bar .frame {
+    padding: 14px 0;
+    gap: 9px;
+  }
+  .tour .guide-link {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .tour-badge {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .tour-title {
+    margin: 22px 0 16px;
+  }
+  .tour .case-nav {
+    gap: 6px;
+  }
+  .tour .case-nav span {
+    display: none;
+  }
+  .tour .case-nav button {
+    flex: 1;
+    font-size: 12px;
+    justify-content: center;
+    white-space: nowrap;
+    gap: 6px;
+    padding: 8px 7px;
+  }
+  .tour-map .clip-buttons {
+    padding: 12px;
+  }
+  .tour-map .playback .map {
+    min-height: 272px;
+  }
+  .tour-map .playback .device {
+    width: clamp(60px, 20cqw, 110px);
+  }
+  .tour-map .playback .device-label strong {
+    font-size: 11.5px;
+  }
+  .tour-map .playback .device-label small {
+    font-size: 10px;
+  }
+  .tour-map .transport {
+    padding: 10px;
+    gap: 7px;
+  }
+  .tour-map .play-status {
+    padding: 0 12px 12px;
+  }
+  .tour-waterfall {
+    padding: 16px;
+  }
+}
+@media (max-width: 413px) {
+  .tour .case-nav button {
+    width: 46%;
+    flex: auto;
+  }
+  .tour .guide-link svg {
+    display: none;
+  }
+  .tour .guide-link {
+    font-size: 11px;
+  }
+  .tour .site-bar .frame {
+    gap: 6px;
+  }
+  .tour .brand {
+    font-size: 17px;
+  }
+  .tour .brand img {
+    width: 23px;
+  }
+  .tour-badge {
+    font-size: 10px;
+  }
+}

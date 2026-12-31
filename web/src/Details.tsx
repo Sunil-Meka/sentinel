@@ -193,7 +193,7 @@ export function EvidenceView({ r, blind = false }: { r: Run; blind?: boolean }) 
       ))}
       {c.live.total > 0 && <SampleView s={c.live} label="Live sample" />}
       {c.control.total > 0 && <SampleView s={c.control} label="Previous release" />}
-      {r.verification && <SampleView s={r.verification} label="Verification" />}
+      {!blind && r.verification && <SampleView s={r.verification} label="Verification" />}
     </>
   )
 }

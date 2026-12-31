@@ -6,3 +6,4 @@ start text eol=lf
 *.command text eol=lf
 *.png binary
 *.mp4 binary
+docs/tour.html -text linguist-generated=true
