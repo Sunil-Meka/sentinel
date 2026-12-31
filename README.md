@@ -2,7 +2,7 @@
 
 **Checkout breaks seconds after a deploy. Would you roll it back?**
 
-Sentinel is a local incident response lab. Break a five-service checkout system, replay a failed request and challenge a local AI investigator’s diagnosis. You decide whether the proposed change runs.
+Sentinel is a local incident response lab for practicing on-call decisions. Break a five-service checkout system with synthetic traffic, replay a failed request and challenge a local AI investigator’s diagnosis. You decide whether the proposed change runs.
 
 [Watch the 85-second demo](docs/demo.mp4) · [Try the offline tour](docs/tour.html) · [Read the transcript](docs/walkthrough.md) · [See the evaluation](docs/evaluation.md)
 
@@ -11,11 +11,19 @@ Sentinel is a local incident response lab. Break a five-service checkout system,
   <img src="docs/incident.png" width="100%" alt="Sentinel traces a payment failure through checkout, tests four alternatives, and verifies recovery on standby.">
 </picture>
 
-In this drill, **20 of 20** requests failed on the new checkout release. The previous version failed **8 of 8** probes against the same payment provider. After the operator switched to standby, **24 of 24** requests passed. Checkout stayed on the new release.
+In this drill, **20 of 20** requests failed on the new checkout release. The previous version failed **8 of 8** probes against the same payment provider. After the operator switched to standby, **24 of 24** requests passed. Checkout stayed on the new release. [Read the incident report](docs/payment-report.md).
+
+## When to use it
+
+- **Practice on-call decisions.** Start a **Mystery incident**. Give yourself five minutes to identify the failing service, choose an intervention and name one observation that would change your mind. Compare your answer with the investigation.
+- **Run a team drill.** Give a teammate the offline tour. Ask them to explain why two incidents with the same error rate need different responses. Use **Compare fixes** to see how many requests each alternative restores.
+- **Test changes to the investigator.** When changing a prompt, local model or policy, [rerun the evaluation](docs/evaluation.md). Check which cases changed, including whether the investigator now recommends an unnecessary rollback.
+
+Sentinel only observes the five services it starts. It does not monitor other applications, read production logs or change external deployments.
 
 ## Try it
 
-**Without installing anything**, download [tour.html](docs/tour.html) and open it in a browser. Scrub through real spans from four recorded drills, predict the intervention and reveal the outcome. The file contains the recordings, fonts and code. It works offline.
+**Without installing anything**, download [tour.html](docs/tour.html) and open the saved file in a browser. Scrub through real spans from four recorded drills, predict the intervention and reveal the outcome. The file contains the recordings, fonts and code. It works offline.
 
 **For the live lab**, use macOS or Linux with Bash, Go [1.27.5](go.mod) and Node.js 24 with npm. The first build fetches dependencies.
 
