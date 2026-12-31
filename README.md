@@ -100,3 +100,7 @@ flowchart LR
 Each run covers the four drills and a healthy control, three times each. These are regression checks on known synthetic cases. They do not estimate accuracy on unseen incidents. [How the scoring works and where earlier prompts failed](docs/evaluation.md).
 
 Sentinel is a single-operator teaching sandbox. The traffic, payments, ledger writes and deployment targets are synthetic. Keep the console on localhost.
+
+## License
+
+[MIT](LICENSE)
