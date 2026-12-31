@@ -82,7 +82,7 @@ func (e *Engine) advance(ctx context.Context, r *Run) error {
 	}
 	switch r.Stage {
 	case Detecting:
-		traces, err := e.traffic.sample(ctx, investigate.CurrentSize, false)
+		traces, err := e.traffic.sample(ctx, investigate.CurrentSize, time.Time{})
 		if err != nil {
 			return err
 		}
@@ -127,7 +127,7 @@ func (e *Engine) advance(ctx context.Context, r *Run) error {
 		if !r.Approved || r.Finding == nil || r.Finding.Action == "" {
 			return errors.New("no approved action")
 		}
-		live, err := e.traffic.sample(ctx, investigate.CurrentSize, true)
+		live, err := e.traffic.sample(ctx, investigate.CurrentSize, time.Now())
 		if err != nil {
 			return err
 		}
@@ -156,7 +156,7 @@ func (e *Engine) advance(ctx context.Context, r *Run) error {
 		r.Applied = r.Finding.Action
 		r.transition(Verifying, "Change applied", r.Finding.Operation+". Checking fresh traffic.")
 	case Verifying:
-		traces, err := e.traffic.sample(ctx, investigate.VerifySize, false)
+		traces, err := e.traffic.sample(ctx, investigate.VerifySize, time.Time{})
 		if err != nil {
 			return err
 		}

@@ -93,20 +93,21 @@ func (m *Monitor) add(mark uint64, t lab.Trace, err error) {
 	m.signal()
 }
 
-// sample waits for n real requests from one generation. The recheck uses
-// fresh=true to exclude every request that preceded approval.
-func (m *Monitor) sample(ctx context.Context, n int, fresh bool) ([]lab.Trace, error) {
-	m.mu.Lock()
-	start, mark := m.first, m.generation
-	if fresh {
-		start = m.total
+// sample waits for n requests from one generation. Drive sends them
+// serially. Check the oldest start time to exclude a request that was
+// already in flight when the operator approved the operation.
+func (m *Monitor) sample(ctx context.Context, n int, since time.Time) ([]lab.Trace, error) {
+	if n < 1 || n > retention {
+		return nil, errors.New("sample size outside the trace buffer")
 	}
+	m.mu.Lock()
+	mark := m.generation
 	for {
 		if mark != m.generation {
 			m.mu.Unlock()
 			return nil, errors.New("network changed during sampling")
 		}
-		if m.total-start >= uint64(n) {
+		if m.total-m.first >= uint64(n) && !m.traces[(m.total-uint64(n))%retention].At.Before(since) {
 			a := make([]lab.Trace, n)
 			for i := range a {
 				a[i] = m.traces[(m.total-uint64(n)+uint64(i))%retention]
