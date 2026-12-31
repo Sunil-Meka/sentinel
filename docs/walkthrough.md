@@ -1,6 +1,6 @@
 # Sentinel walkthrough
 
-[Watch the 85-second recording](demo.mp4) · [Open the interactive tour](tour.html)
+[Watch the 85-second recording](https://sunil-meka.github.io/sentinel/) · [Open the interactive tour](https://sunil-meka.github.io/sentinel/tour.html) · [MP4](demo.mp4) · [Offline tour](tour.html)
 
 This silent recording follows a local operator through two synthetic checkout incidents. The captions below are also visible in the video.
 
