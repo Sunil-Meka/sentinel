@@ -3,7 +3,9 @@
 *.tsx text eol=lf
 *.css text eol=lf
 start text eol=lf
+stop text eol=lf
 *.command text eol=lf
 *.png binary
 *.mp4 binary
 docs/tour.html -text linguist-generated=true
+*.webp binary

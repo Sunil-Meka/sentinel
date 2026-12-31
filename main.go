@@ -78,6 +78,14 @@ func run() error {
 		return fmt.Errorf("cannot lock the lab directory (already running?): %w", err)
 	}
 
+	// Register the process after taking the exclusive state lock. The local
+	// stop script also checks the absolute binary and data paths before use.
+	pidFile := filepath.Join(*dir, "console.pid")
+	if err := os.WriteFile(pidFile, []byte(fmt.Sprint(os.Getpid())), 0600); err != nil {
+		return err
+	}
+	defer os.Remove(pidFile)
+
 	var analyst investigate.Analyst
 	if *model != "" {
 		m, err := investigate.LocalModel(ctx, *ollama, *model)

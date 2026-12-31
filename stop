@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Stop only the lab started from this data directory. Never select by port.
+set -eu
+cd "$(dirname "$0")"
+data=${SENTINEL_DATA:-.sentinel}
+if [[ ! -f "$data/state/console.pid" ]]; then
+  echo "No Sentinel console is registered in $data."
+  exit 0
+fi
+data=$(cd "$data" && pwd -P)
+pid=$(cat "$data/state/console.pid")
+if [[ ! "$pid" =~ ^[1-9][0-9]*$ ]]; then
+  echo "Invalid console PID. No process was signaled." >&2
+  exit 1
+fi
+process=$(ps -ww -p "$pid" -o command= 2>/dev/null || true)
+if [[ "$process" != "$data/bin/sentinel -port "* || "$process " != *" -data $data/state "* ]]; then
+  echo "No matching launcher process. No process was signaled." >&2
+  exit 1
+fi
+kill -TERM "$pid"
+for i in {1..150}; do
+  if ! kill -0 "$pid" 2>/dev/null; then
+    echo "Sentinel stopped. The incident checkpoint is preserved."
+    exit 0
+  fi
+  sleep .1
+done
+echo "Shutdown is still in progress. Check the launch terminal." >&2
+exit 1

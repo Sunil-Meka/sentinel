@@ -6,9 +6,20 @@ port=${SENTINEL_PORT:-7474}
 data=${SENTINEL_DATA:-.sentinel}
 profile=${SENTINEL_MODE:-auto}
 mkdir -p "$data/bin"
+data=$(cd "$data" && pwd -P)
 if [[ "$profile" != auto && "$profile" != light && "$profile" != build ]]; then
   echo "SENTINEL_MODE must be auto, light or build" >&2
   exit 1
+fi
+
+if [[ ! "$port" =~ ^[0-9]{1,5}$ ]] || (( 10#$port < 1 || 10#$port > 65535 )); then
+  echo "SENTINEL_PORT must be a port between 1 and 65535." >&2
+  exit 1
+fi
+if [[ "$profile" != build ]] && curl --noproxy '*' --max-time 2 -fsS "http://127.0.0.1:$port/" 2>/dev/null | grep -q "Sentinel · Incident lab"; then
+  echo "Sentinel is already running at http://127.0.0.1:$port"
+  echo "Use ./stop from its project directory before starting a new build."
+  exit 0
 fi
 
 node_ok() {
@@ -54,7 +65,7 @@ if [[ "$profile" == auto ]]; then
     args+=(-temporal-port "$SENTINEL_TEMPORAL_PORT")
   elif command -v temporal >/dev/null 2>&1; then
     echo "Starting a private Temporal development server…"
-    temporal server start-dev --ip 127.0.0.1 --port 17473 --headless --db-filename "$data/temporal.db" --log-level error >"$data/temporal.log" 2>&1 &
+    temporal server start-dev --ip 127.0.0.1 --port 17473 --dynamic-config-value frontend.enableServerVersionCheck=false --headless --db-filename "$data/temporal.db" --log-level error >"$data/temporal.log" 2>&1 &
     temporal_pid=$!
     for i in {1..60}; do
       kill -0 "$temporal_pid" 2>/dev/null || break
@@ -69,7 +80,7 @@ if [[ "$profile" == auto ]]; then
   model=${SENTINEL_MODEL:-llama3}
   if [[ -n "${SENTINEL_OLLAMA_PORT:-}" ]]; then
     args+=(-ollama-port "$SENTINEL_OLLAMA_PORT" -model "$model")
-  elif curl -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
+  elif curl --noproxy '*' -fsS --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
     args+=(-model "$model")
   elif command -v ollama >/dev/null 2>&1 && [[ -d "${OLLAMA_MODELS:-$HOME/.ollama/models}/manifests/registry.ollama.ai/library/${model%%:*}" ]]; then
     echo "Looking for the installed $model model…"
@@ -77,7 +88,7 @@ if [[ "$profile" == auto ]]; then
     ollama_pid=$!
     for i in {1..40}; do
       kill -0 "$ollama_pid" 2>/dev/null || break
-      if curl -fsS --max-time 1 http://127.0.0.1:17474/api/tags >/dev/null 2>&1; then
+      if curl --noproxy '*' -fsS --max-time 1 http://127.0.0.1:17474/api/tags >/dev/null 2>&1; then
         if kill -0 "$ollama_pid" 2>/dev/null; then args+=(-ollama-port 17474 -model "$model"); fi
         break
       fi
