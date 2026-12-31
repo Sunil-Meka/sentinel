@@ -21,7 +21,12 @@ type Request struct {
 	Source  string    `json:"source,omitempty"`
 }
 
+type Link struct {
+	Count  int `json:"count"`
+	Failed int `json:"failed"`
+}
 type Stats struct {
+	Sources int     `json:"sources,omitempty"`
 	Count   int     `json:"count"`
 	Failed  int     `json:"failed"`
 	P95     float64 `json:"p95"`
@@ -34,6 +39,7 @@ type Point struct {
 type Metrics struct {
 	At         time.Time         `json:"at"`
 	Services   map[string]*Stats `json:"services"`
+	Links      map[string]*Link  `json:"links"`
 	Series     []Point           `json:"series"`
 	Requests   []Request         `json:"requests"`
 	Version    string            `json:"version"`
@@ -131,13 +137,14 @@ func (m *Monitor) Trace(id string) (lab.Trace, bool) {
 	return lab.Trace{}, false
 }
 
-const Horizon = 60
+// Keep the in-progress second and sixty completed bins.
+const Horizon = 61
 
 func (m *Monitor) Snapshot() Metrics {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	now := time.Now().UTC()
-	metrics := Metrics{At: now, Services: map[string]*Stats{}, Series: make([]Point, Horizon), Requests: []Request{}, Progress: int(m.total - m.first), ProbeError: m.probeError}
+	metrics := Metrics{At: now, Services: map[string]*Stats{}, Links: map[string]*Link{}, Series: make([]Point, Horizon), Requests: []Request{}, Progress: int(m.total - m.first), ProbeError: m.probeError}
 	byService := map[string][]float64{}
 	var durations [Horizon][]float64
 	for i := range metrics.Series {
@@ -154,6 +161,9 @@ func (m *Monitor) Snapshot() Metrics {
 			continue
 		}
 		point := &metrics.Series[j]
+		if point.Count == 0 || t.Code >= 500 && point.Failed == 0 {
+			point.TraceID = t.ID
+		}
 		point.Count++
 		if t.Code >= 500 {
 			point.Failed++
@@ -169,7 +179,7 @@ func (m *Monitor) Snapshot() Metrics {
 			continue
 		}
 		req := Request{ID: t.ID, At: t.At, MS: t.MS, Code: t.Code, Version: t.Version}
-		for _, s := range t.Spans {
+		for i, s := range t.Spans {
 			if s.Error != "" {
 				req.Source = s.Service
 			}
@@ -182,6 +192,28 @@ func (m *Monitor) Snapshot() Metrics {
 			}
 			st := metrics.Services[name]
 			st.Count++
+			if s.Error != "" {
+				st.Sources++
+			}
+			// Use parent IDs, not just overlapping service activity. Both inventory
+			// and payments call the same ledger, but may stop independently.
+			if s.Parent != "" {
+				for _, parent := range t.Spans[:i] {
+					if parent.ID != s.Parent {
+						continue
+					}
+					edge := parent.Service + "/" + name
+					if metrics.Links[edge] == nil {
+						metrics.Links[edge] = &Link{}
+					}
+					link := metrics.Links[edge]
+					link.Count++
+					if s.Code >= 500 {
+						link.Failed++
+					}
+					break
+				}
+			}
 			if s.Code >= 500 {
 				if st.Failed == 0 {
 					st.TraceID = t.ID

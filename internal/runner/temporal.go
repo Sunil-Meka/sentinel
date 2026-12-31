@@ -8,6 +8,7 @@ import (
 
 	"go.temporal.io/sdk/activity"
 	"go.temporal.io/sdk/client"
+	temporallog "go.temporal.io/sdk/log"
 	"go.temporal.io/sdk/temporal"
 	"go.temporal.io/sdk/worker"
 	"go.temporal.io/sdk/workflow"
@@ -30,7 +31,15 @@ func Drill(ctx workflow.Context, id string) error {
 		RetryPolicy:         &temporal.RetryPolicy{InitialInterval: time.Second, MaximumAttempts: 3, BackoffCoefficient: 2},
 	})
 	updates := workflow.GetSignalChannel(ctx, signal)
+	// SignalWithStart also enqueues the initial wake-up. Coalesce all updates
+	// that precede this read, including a reset while a tool was still running.
+	drain := func() {
+		var token string
+		for updates.ReceiveAsync(&token) {
+		}
+	}
 	for {
+		drain()
 		var state incident.Result
 		if err := workflow.ExecuteActivity(ctx, advance, id).Get(ctx, &state); err != nil {
 			_ = workflow.ExecuteActivity(ctx, fail, id).Get(ctx, nil)
@@ -38,6 +47,7 @@ func Drill(ctx workflow.Context, id string) error {
 		}
 		switch state {
 		case incident.Done:
+			drain()
 			return nil
 		case incident.Wait:
 			// Also wake periodically to close the gap between a committed operator
@@ -63,7 +73,7 @@ type temporalDriver struct {
 func Temporal(parent context.Context, e *incident.Engine, port int) (Driver, error) {
 	dial, cancelDial := context.WithTimeout(parent, 6*time.Second)
 	defer cancelDial()
-	c, err := client.DialContext(dial, client.Options{HostPort: fmt.Sprintf("127.0.0.1:%d", port)})
+	c, err := client.DialContext(dial, client.Options{Logger: temporallog.NewStructuredLogger(slog.Default()), HostPort: fmt.Sprintf("127.0.0.1:%d", port)})
 	if err != nil {
 		return nil, err
 	}

@@ -10,7 +10,9 @@ import (
 
 func (r Run) Markdown() string {
 	var b strings.Builder
-	line := func(format string, args ...any) { fmt.Fprintf(&b, format+"\n", args...) }
+	line := func(format string, args ...any) {
+		b.WriteString(strings.TrimRight(fmt.Sprintf(format, args...), " ") + "\n")
+	}
 	line("# %s · %s", r.ID, r.Record().Title)
 	line("")
 	line("**%s** · local checkout lab · %s UTC", strings.ToUpper(string(r.Stage)), r.Started.UTC().Format("2006-01-02 15:04:05"))
@@ -57,6 +59,9 @@ func (r Run) Markdown() string {
 	}
 	if r.Recheck != nil {
 		line("\nPreflight observed %d failed live requests and %d failed control probes.", r.Recheck.LiveFailures, r.Recheck.ControlFailures)
+	}
+	if r.Finding != nil && r.Finding.FollowUp != "" {
+		line("\n## Suggested follow-up\n\n%s", r.Finding.FollowUp)
 	}
 	line("\n## Timeline (UTC)\n")
 	for _, e := range r.Events {

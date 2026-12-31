@@ -212,7 +212,7 @@ func (e *Engine) Start(scenario, mode string) (*Run, error) {
 	fault := lab.Fault(scenario)
 	switch fault {
 	case "mystery":
-		fault = []lab.Fault{lab.Pool, lab.Inventory, lab.Payments}[int(id[5])%3]
+		fault = []lab.Fault{lab.Pool, lab.Inventory, lab.Payments, lab.Compound}[int(id[5])%4]
 	case lab.Pool, lab.Inventory, lab.Payments, lab.Compound:
 	default:
 		return nil, ErrInvalid

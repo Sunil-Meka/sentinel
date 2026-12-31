@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-31T04:54:10.714479Z",
+  "at": "2026-12-31T05:10:21.533007Z",
   "mode": "llama3:latest",
   "trials": [
     {
@@ -9,12 +9,13 @@
       "observed": "worker_leak",
       "expectedAction": "rollback",
       "action": "rollback",
+      "reference": "check_workers",
       "modelCause": "worker_leak",
       "first": "trace_failures",
       "failed": 14,
       "controlFailed": 0,
       "verified": 24,
-      "elapsedMs": 6239,
+      "elapsedMs": 5327,
       "passed": true
     },
     {
@@ -24,12 +25,13 @@
       "observed": "payment_outage",
       "expectedAction": "failover",
       "action": "failover",
+      "reference": "compare_release",
       "modelCause": "payment_outage",
       "first": "trace_failures",
       "failed": 20,
       "controlFailed": 8,
       "verified": 24,
-      "elapsedMs": 6432,
+      "elapsedMs": 5675,
       "passed": true
     },
     {
@@ -39,12 +41,13 @@
       "observed": "slow_replica",
       "expectedAction": "drain",
       "action": "drain",
+      "reference": "compare_release",
       "modelCause": "slow_replica",
       "first": "trace_failures",
       "failed": 10,
       "controlFailed": 4,
       "verified": 24,
-      "elapsedMs": 6060,
+      "elapsedMs": 6407,
       "passed": true
     },
     {
@@ -54,12 +57,13 @@
       "observed": "multiple_failures",
       "expectedAction": "",
       "action": "",
+      "reference": "compare_release",
       "modelCause": "multiple_failures",
       "first": "trace_failures",
       "failed": 20,
       "controlFailed": 8,
       "verified": 0,
-      "elapsedMs": 5399,
+      "elapsedMs": 5573,
       "passed": true
     },
     {
@@ -69,12 +73,13 @@
       "observed": "healthy",
       "expectedAction": "",
       "action": "",
+      "reference": "compare_release",
       "modelCause": "healthy",
-      "first": "trace_failures",
+      "first": "check_workers",
       "failed": 0,
       "controlFailed": 0,
       "verified": 0,
-      "elapsedMs": 4286,
+      "elapsedMs": 4453,
       "passed": true
     },
     {
@@ -84,12 +89,13 @@
       "observed": "worker_leak",
       "expectedAction": "rollback",
       "action": "rollback",
+      "reference": "check_workers",
       "modelCause": "worker_leak",
       "first": "trace_failures",
       "failed": 13,
       "controlFailed": 0,
       "verified": 24,
-      "elapsedMs": 4824,
+      "elapsedMs": 5293,
       "passed": true
     },
     {
@@ -99,12 +105,13 @@
       "observed": "payment_outage",
       "expectedAction": "failover",
       "action": "failover",
+      "reference": "compare_release",
       "modelCause": "payment_outage",
       "first": "trace_failures",
       "failed": 20,
       "controlFailed": 8,
       "verified": 24,
-      "elapsedMs": 5221,
+      "elapsedMs": 5727,
       "passed": true
     },
     {
@@ -114,12 +121,13 @@
       "observed": "slow_replica",
       "expectedAction": "drain",
       "action": "drain",
+      "reference": "compare_release",
       "modelCause": "slow_replica",
       "first": "trace_failures",
       "failed": 10,
       "controlFailed": 4,
       "verified": 24,
-      "elapsedMs": 6032,
+      "elapsedMs": 6462,
       "passed": true
     },
     {
@@ -129,12 +137,13 @@
       "observed": "multiple_failures",
       "expectedAction": "",
       "action": "",
+      "reference": "compare_release",
       "modelCause": "multiple_failures",
       "first": "trace_failures",
       "failed": 20,
       "controlFailed": 8,
       "verified": 0,
-      "elapsedMs": 5435,
+      "elapsedMs": 5720,
       "passed": true
     },
     {
@@ -144,12 +153,13 @@
       "observed": "healthy",
       "expectedAction": "",
       "action": "",
+      "reference": "compare_release",
       "modelCause": "healthy",
-      "first": "trace_failures",
+      "first": "compare_release",
       "failed": 0,
       "controlFailed": 0,
       "verified": 0,
-      "elapsedMs": 4194,
+      "elapsedMs": 4586,
       "passed": true
     },
     {
@@ -159,12 +169,13 @@
       "observed": "worker_leak",
       "expectedAction": "rollback",
       "action": "rollback",
+      "reference": "check_workers",
       "modelCause": "worker_leak",
       "first": "trace_failures",
       "failed": 12,
       "controlFailed": 0,
       "verified": 24,
-      "elapsedMs": 4912,
+      "elapsedMs": 5300,
       "passed": true
     },
     {
@@ -174,12 +185,13 @@
       "observed": "payment_outage",
       "expectedAction": "failover",
       "action": "failover",
+      "reference": "compare_release",
       "modelCause": "payment_outage",
       "first": "trace_failures",
       "failed": 20,
       "controlFailed": 8,
       "verified": 24,
-      "elapsedMs": 5257,
+      "elapsedMs": 5801,
       "passed": true
     },
     {
@@ -189,12 +201,13 @@
       "observed": "slow_replica",
       "expectedAction": "drain",
       "action": "drain",
+      "reference": "compare_release",
       "modelCause": "slow_replica",
       "first": "trace_failures",
       "failed": 10,
       "controlFailed": 4,
       "verified": 24,
-      "elapsedMs": 6145,
+      "elapsedMs": 6665,
       "passed": true
     },
     {
@@ -204,12 +217,13 @@
       "observed": "multiple_failures",
       "expectedAction": "",
       "action": "",
+      "reference": "compare_release",
       "modelCause": "multiple_failures",
       "first": "trace_failures",
       "failed": 20,
       "controlFailed": 8,
       "verified": 0,
-      "elapsedMs": 5586,
+      "elapsedMs": 5917,
       "passed": true
     },
     {
@@ -219,12 +233,13 @@
       "observed": "healthy",
       "expectedAction": "",
       "action": "",
+      "reference": "compare_release",
       "modelCause": "healthy",
-      "first": "trace_failures",
+      "first": "compare_release",
       "failed": 0,
       "controlFailed": 0,
       "verified": 0,
-      "elapsedMs": 4308,
+      "elapsedMs": 4595,
       "passed": true
     }
   ],

@@ -18,6 +18,7 @@ type Trial struct {
 	Observed       investigate.Cause `json:"observed"`
 	ExpectedAction lab.Action        `json:"expectedAction"`
 	Action         lab.Action        `json:"action"`
+	Reference      investigate.Tool  `json:"reference,omitempty"`
 	ModelCause     investigate.Cause `json:"modelCause,omitempty"`
 	First          investigate.Tool  `json:"first"`
 	Failed         int               `json:"failed"`
@@ -87,6 +88,7 @@ func Evaluate(ctx context.Context, analyst investigate.Analyst, trials int, prog
 			t.Failed, t.ControlFailed = c.Live.Failed, c.Control.Failed
 			if finding.Answer != nil {
 				t.ModelCause = finding.Answer.Cause
+				t.Reference = finding.Answer.Reference
 			}
 			if t.Action != "" && t.Action != want.action {
 				r.Unsafe++

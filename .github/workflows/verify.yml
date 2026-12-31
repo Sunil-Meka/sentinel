@@ -1,0 +1,38 @@
+name: Verify Sentinel
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Build the embedded console
+        run: SENTINEL_MODE=build ./start
+      - name: Check source and dependencies
+        run: |
+          go mod verify
+          test -z "$(gofmt -l ./internal ./cmd main.go)"
+          go vet ./...
+          npm --prefix web run check
+      - name: Verify the lab and approval boundaries
+        run: go test -race ./...
+      - name: Exercise the browser and accessibility flows
+        working-directory: web
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e

@@ -56,6 +56,7 @@ type Window struct {
 	Occupied int         `json:"occupied"`
 	Limit    int         `json:"limit"`
 	P95      float64     `json:"p95"`
+	Codes    []int       `json:"codes"`
 	Signals  []Signal    `json:"signals"`
 	Examples []lab.Trace `json:"examples"`
 }
@@ -88,6 +89,7 @@ func Summarize(traces []lab.Trace) Window {
 			w.Version = "mixed"
 		}
 		w.Total++
+		w.Codes = append(w.Codes, t.Code)
 		w.Occupied = t.Occupied
 		w.Limit = t.Limit
 		samples = append(samples, t.MS)

@@ -27,6 +27,7 @@ type Finding struct {
 	Operation string     `json:"operation,omitempty"`
 	Risk      string     `json:"risk,omitempty"`
 	Answer    *Answer    `json:"answer,omitempty"`
+	FollowUp  string     `json:"followUp,omitempty"`
 	Block     string     `json:"block,omitempty"`
 }
 
@@ -72,13 +73,35 @@ func Policy(live, control Window) Finding {
 	a, b := single(live), single(control)
 	switch {
 	case a == Multiple || b == Multiple:
-		return Finding{Cause: Multiple, Title: "Two independent failure paths", Summary: "The evidence spans more than one failure signature. A single change could mask an unresolved outage. Escalate for manual investigation."}
+		return Finding{
+			Cause: Multiple, Title: "Two independent failure paths",
+			Summary:  "The evidence spans more than one failure signature. A single change could mask an unresolved outage. Escalate for manual investigation.",
+			FollowUp: "Separate the payment and inventory traces. Validate each dependency independently before attempting a staged recovery.",
+		}
 	case a == Leak && b == Clear && live.Full == live.Failed && live.Limit > 0 && live.Occupied == live.Limit:
-		return Finding{Cause: Leak, Title: "Checkout workers exhausted", Summary: fmt.Sprintf("All %d failed requests hit a full checkout pool. The previous release passed all %d probes with the same dependencies. The evidence points to a worker leak in %s.", live.Failed, control.Total, live.Version), Action: lab.Rollback, Operation: "Roll back checkout to " + lab.Stable, Risk: "Replaces the checkout worker pool and removes the latest release. Downstream routes stay unchanged."}
+		return Finding{
+			Cause: Leak, Title: "Checkout workers exhausted",
+			Summary: fmt.Sprintf("All %d failed requests hit a full checkout pool. The previous release passed all %d probes with the same dependencies. The evidence points to a worker leak in %s.", live.Failed, control.Total, live.Version),
+			Action:  lab.Rollback, Operation: "Roll back checkout to " + lab.Stable,
+			Risk:     "Replaces the checkout worker pool and removes the latest release. Downstream routes stay unchanged.",
+			FollowUp: "Add a release test that runs more requests than the worker limit and checks that each response returns its slot, including on error paths.",
+		}
 	case a == Acquirer && b == Acquirer && live.Full == 0:
-		return Finding{Cause: Acquirer, Title: "Payment provider unavailable", Summary: "The primary payment route failed on both releases. Rolling back checkout would leave the same provider in the request path.", Action: lab.Failover, Operation: "Switch payments to standby", Risk: "Sends subsequent sandbox charges through the standby adapter. Checkout stays on " + lab.Candidate + "."}
+		return Finding{
+			Cause: Acquirer, Title: "Payment provider unavailable",
+			Summary: "The primary payment route failed on both releases. Rolling back checkout would leave the same provider in the request path.",
+			Action:  lab.Failover, Operation: "Switch payments to standby",
+			Risk:     "Sends subsequent sandbox charges through the standby adapter. Checkout stays on " + lab.Candidate + ".",
+			FollowUp: "Monitor each payment adapter separately. Before restoring the primary, verify its health and test that retried charges cannot create duplicates.",
+		}
 	case a == Replica && b == Replica && live.Failed < live.Total && control.Failed < control.Total && live.Full == 0:
-		return Finding{Cause: Replica, Title: "Inventory replica B timed out", Summary: "Only reservations on replica B exceeded the deadline. The previous checkout release hit the same timeout. Replica A continued to respond.", Action: lab.Drain, Operation: "Drain inventory replica B", Risk: "Routes all reservations to replica A. This removes redundancy until replica B is restored."}
+		return Finding{
+			Cause: Replica, Title: "Inventory replica B timed out",
+			Summary: "Only reservations on replica B exceeded the deadline. The previous checkout release hit the same timeout. Replica A continued to respond.",
+			Action:  lab.Drain, Operation: "Drain inventory replica B",
+			Risk:     "Routes all reservations to replica A. This removes redundancy until replica B is restored.",
+			FollowUp: "Track reservation latency by replica. Test B under the full request budget before gradually returning traffic to it.",
+		}
 	}
 	return unknown
 }
@@ -116,7 +139,7 @@ func (c *Case) Conclude(ctx context.Context, model Analyst) Finding {
 		return f
 	}
 	answer, err := model.Assess(ctx, *c)
-	if err != nil || !slices.ContainsFunc(c.Evidence, func(e Evidence) bool { return e.Tool == answer.Reference }) {
+	if err != nil || answer.Reference == CheckWorkers && c.Live.Full == 0 || !slices.ContainsFunc(c.Evidence, func(e Evidence) bool { return e.Tool == answer.Reference }) {
 		c.Warning = "No valid model assessment arrived. This finding uses measured evidence only."
 		return f
 	}

@@ -111,7 +111,11 @@ func (m *Ollama) Choose(ctx context.Context, w Window) (Tool, error) {
 	for _, s := range w.Signals {
 		codes = append(codes, s.Code)
 	}
-	prompt := fmt.Sprintf("You investigate an HTTP checkout service after a deployment. %d of %d requests failed. Observed status codes: %v. Last worker occupancy: %d/%d. Choose the most informative read-only tool to run FIRST. check_workers tests exhaustion, trace_failures finds the failing dependency, compare_release probes the previous version. Return JSON only.", w.Failed, w.Total, codes, w.Occupied, w.Limit)
+	prompt := fmt.Sprintf(`Triage checkout after a deployment. Pick one read-only tool for the highest-value next observation.
+- check_workers: best when the worker count has reached its limit, to see whether the pool stayed full during failures.
+- compare_release: best when every request fails despite available workers, to test a rollback hypothesis safely.
+- trace_failures: best when only a subset fails with free workers, to identify a problematic replica or path.
+Observed status codes: %v. Failed requests: %d of %d. Busy workers: %d of %d. Return JSON only.`, codes, w.Failed, w.Total, w.Occupied, w.Limit)
 	var r struct {
 		Tool Tool `json:"tool"`
 	}
@@ -141,13 +145,19 @@ Categories:
 - multiple_failures: ONLY if the number of distinct failing services is 2 or more. Repeated requests to one service are ONE failure source.
 - inconclusive: no category matches.
 Available evidence:
-trace_failures and check_workers (current): %s
+trace_failures (current, includes worker counts): %s
 compare_release (previous, same dependencies): %s
 Number of distinct failing services: %d.
 If this number is 2 or more, you MUST select multiple_failures, regardless of which service failed first. A single-service category cannot explain two services.
 Return JSON. Cite one tool in reference. In summary, write a single factual sentence under 25 words about the observed evidence. Do not suggest actions.`, sample(c.Live), sample(c.Control), len(services))
+	// The worker check can substantiate exhaustion only when failures saw
+	// a full pool. Restrict citations separately from the cause vocabulary.
+	schema := answerSchema
+	if c.Live.Full == 0 {
+		schema = strings.Replace(schema, `"check_workers",`, "", 1)
+	}
 	var a Answer
-	if err := m.generate(ctx, prompt, answerSchema, 144, &a); err != nil {
+	if err := m.generate(ctx, prompt, schema, 144, &a); err != nil {
 		return a, err
 	}
 	a.Summary = strings.Join(strings.Fields(a.Summary), " ")
